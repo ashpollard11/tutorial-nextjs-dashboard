@@ -30,7 +30,7 @@ export function UpdateInvoice({ id }: { id: string }) {
 
 export function DeleteInvoice({ id }: { id: string }) {
   const initialState: State = { message: null }
-  const [state, formAction] = useActionState(
+  const [_state, formAction] = useActionState(
     deleteInvoice.bind(null, id),
     initialState,
   )

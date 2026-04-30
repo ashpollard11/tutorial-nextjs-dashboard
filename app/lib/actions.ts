@@ -81,7 +81,7 @@ export async function updateInvoice(
   redirect("/dashboard/invoices")
 }
 
-export async function deleteInvoice(id: string) {
+export async function deleteInvoice(id: string, _prevState: State | undefined) {
   // throw new Error('Failed to Delete Invoice');
 
   try {
