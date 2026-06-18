@@ -28,6 +28,18 @@ export function UpdateInvoice({ id }: { id: string }) {
   )
 }
 
+export function UpdateCustomerProfile({ id }: { id: string }) {
+  return (
+    <Link
+      href={`/dashboard/customers/${id}`}
+      className='rounded-md border p-2 hover:bg-gray-100'
+    >
+      <span className='sr-only'>Edit customer</span>
+      <PencilIcon className='w-5' />
+    </Link>
+  )
+}
+
 export function DeleteInvoice({ id }: { id: string }) {
   const initialState: State = { message: null }
   const deleteInvoiceWithId = deleteInvoice.bind(null, id)

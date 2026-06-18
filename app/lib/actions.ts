@@ -79,6 +79,35 @@ export async function createInvoice(
 
 const UpdateInvoice = FormSchema.omit({ id: true, date: true })
 
+const CustomerFormSchema = z.object({
+  id: z.string(),
+  name: z.string().trim().min(1, { message: "Please enter a customer name." }),
+  email: z.string().email({ message: "Please enter a valid email address." }),
+  imageUrl: z
+    .string()
+    .trim()
+    .min(1, { message: "Please enter a profile image path or URL." })
+    .refine(
+      (value) =>
+        value.startsWith("/") || z.string().url().safeParse(value).success,
+      {
+        message:
+          "Please enter a valid image URL or a path like /customers/name.png.",
+      },
+    ),
+})
+
+const UpdateCustomer = CustomerFormSchema.omit({ id: true })
+
+export type CustomerState = {
+  errors?: {
+    name?: string[]
+    email?: string[]
+    imageUrl?: string[]
+  }
+  message: string | null
+}
+
 export async function updateInvoice(
   id: string,
   _prevState: State,
@@ -120,6 +149,50 @@ export async function updateInvoice(
   // Revalidate the cache for the invoices page and redirect the user.
   revalidatePath("/dashboard/invoices")
   redirect("/dashboard/invoices")
+}
+
+export async function updateCustomer(
+  id: string,
+  _prevState: CustomerState,
+  formData: FormData,
+): Promise<CustomerState> {
+  const validatedFields = UpdateCustomer.safeParse({
+    name: formData.get("name"),
+    email: formData.get("email"),
+    imageUrl: formData.get("imageUrl"),
+  })
+
+  if (!validatedFields.success) {
+    return {
+      errors: validatedFields.error.flatten().fieldErrors,
+      message: "Missing Fields. Failed to Update Customer.",
+    }
+  }
+
+  const { name, email, imageUrl } = validatedFields.data
+
+  try {
+    const updatedCustomer = await sql`
+      UPDATE customers
+      SET name = ${name}, email = ${email}, image_url = ${imageUrl}
+      WHERE id = ${id}
+      RETURNING id
+    `
+
+    if (updatedCustomer.length === 0) {
+      return {
+        message: "Customer not found.",
+      }
+    }
+  } catch (error) {
+    console.log(error)
+    return {
+      message: "Database Error: Failed to Update Customer.",
+    }
+  }
+
+  revalidatePath("/dashboard/customers")
+  redirect("/dashboard/customers")
 }
 
 export async function deleteInvoice(
